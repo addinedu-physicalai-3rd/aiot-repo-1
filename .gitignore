@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AIoT Smart Factory local artifacts & secrets
+storage/images/*.jpg
+storage/images/*.png
+backend/vision/H.npy
+firmware/**/secrets.h
