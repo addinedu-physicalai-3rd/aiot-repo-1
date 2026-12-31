@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIoT 기반 차세대 스마트 팩토리 — 하이브리드 시스템 아키텍처</title>
+  <style>
+    /* ==========================================================================
+       1. 기본 리셋 및 다크 슬레이트 산업용 대시보드 테마 토큰
+       - 절대 html/body에 overflow: hidden이나 고정 100vh 클리핑을 쓰지 않음
+       ========================================================================== */
+    :root {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-hover: #26354d;
+      --bg-elevated: #0b1222;
+      --border-subtle: #334155;
+      --border-bright: #475569;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* 구역별 포인트 컬러 */
+      --zone-edge: #f59e0b;
+      --zone-edge-bg: rgba(245, 158, 11, 0.08);
+      --zone-edge-border: rgba(245, 158, 11, 0.38);
+
+      --zone-host: #38bdf8;
+      --zone-host-bg: rgba(56, 189, 248, 0.08);
+      --zone-host-border: rgba(56, 189, 248, 0.38);
+
+      --zone-docker: #10b981;
+      --zone-docker-bg: rgba(16, 185, 129, 0.08);
+      --zone-docker-border: rgba(16, 185, 129, 0.38);
+
+      /* 선택(확장) 기능 컬러 */
+      --opt-accent: #c084fc;
+      --opt-bg: rgba(192, 132, 252, 0.12);
+      --opt-border: rgba(192, 132, 252, 0.55);
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 8px 24px rgba(2, 6, 23, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       2. 상단 헤더 및 컨트롤 바
+       ========================================================================== */
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title-group h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-title-group p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-secondary);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* 컨트롤 바 (시나리오 탭 + MVP 범위 토글) */
+    .controls-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-bright);
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--zone-host);
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+
+    .tab-btn.optional-tab {
+      border-style: dashed;
+      border-color: var(--opt-border);
+    }
+
+    .tab-btn.optional-tab.active {
+      background: var(--opt-bg);
+      border-style: solid;
+      border-color: var(--opt-accent);
+      color: #f3e8ff;
+      box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.35);
+    }
+
+    .tab-btn.dimmed-by-mvp {
+      opacity: 0.42;
+    }
+
+    /* MVP 토글 스위치 */
+    .scope-toggle-group {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .scope-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .scope-btn.active {
+      background: var(--zone-docker);
+      color: #022c22;
+    }
+
+    /* ==========================================================================
+       3. 아키텍처 다이어그램 구역 (3-Zone 그리드 + 동적 SVG 오버레이)
+       ========================================================================== */
+    .diagram-wrapper {
+      position: relative;
+      background: rgba(11, 18, 34, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .zones-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 36px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .zones-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .zone-box {
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.52);
+    }
+
+    .zone-box.zone-edge {
+      background: var(--zone-edge-bg);
+      border-color: var(--zone-edge-border);
+    }
+
+    .zone-box.zone-host {
+      background: var(--zone-host-bg);
+      border-color: var(--zone-host-border);
+    }
+
+    .zone-box.zone-docker {
+      background: var(--zone-docker-bg);
+      border-color: var(--zone-docker-border);
+      border-style: dashed;
+    }
+
+    .zone-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .zone-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .zone-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .zone-edge .zone-title { color: #fbbf24; }
+    .zone-host .zone-title { color: #7dd3fc; }
+    .zone-docker .zone-title { color: #34d399; }
+
+    .zone-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .zone-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+    }
+
+    /* 노드 카드 */
+    .node-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-surface-hover);
+      border-color: var(--border-bright);
+    }
+
+    .node-card.selected {
+      border-color: #f8fafc !important;
+      box-shadow: 0 0 0 2px rgba(248, 250, 252, 0.28), 0 10px 24px rgba(2, 6, 23, 0.6);
+    }
+
+    .node-card.active-in-flow {
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.55), 0 8px 20px rgba(2, 6, 23, 0.5);
+    }
+
+    .zone-edge .node-card.active-in-flow { border-color: var(--zone-edge); }
+    .zone-host .node-card.active-in-flow { border-color: var(--zone-host); }
+    .zone-docker .node-card.active-in-flow { border-color: var(--zone-docker); }
+
+    .node-card.dimmed {
+      opacity: 0.3;
+      filter: saturate(0.4);
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .node-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .owner-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .node-endpoint {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #93c5fd;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 3px 7px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 7px;
+      word-break: break-all;
+    }
+
+    .node-summary {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .opt-inline-badge {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px dashed var(--opt-border);
+      background: var(--opt-bg);
+      color: #e9d5ff;
+      transition: opacity 0.2s ease;
+    }
+
+    .mvp-mode .opt-inline-badge {
+      opacity: 0.28;
+    }
+
+    /* 동적 SVG 화살표 레이어 */
+    .svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .flow-path {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.15s linear infinite;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .flow-path.focused-edge {
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+    }
+
+    .flow-path.dimmed-edge {
+      opacity: 0.16;
+    }
+
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .edge-badge-bg {
+      fill: #0f172a;
+      stroke-width: 1.5;
+    }
+
+    .edge-badge-text {
+      fill: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* ==========================================================================
+       4. 하단 인터랙티브 패널 (좌: 단계별 실행 흐름 / 우: 노드 상세 정보)
+       ========================================================================== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .panel-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* 단계별 실행 흐름 리스트 */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      color: inherit;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .step-item:hover {
+      border-color: var(--zone-host);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .step-item.active-step {
+      border-color: var(--zone-host);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid var(--zone-host);
+      color: #e0f2fe;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-num.opt-num {
+      background: var(--opt-bg);
+      border-color: var(--opt-accent);
+      color: #f3e8ff;
+    }
+
+    .step-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .step-route {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .proto-tag {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .step-payload {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    /* 노드 상세 정보 패널 */
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .detail-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .meta-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .meta-value.mono {
+      font-family: var(--font-mono);
+      color: #93c5fd;
+      font-size: 0.78rem;
+    }
+
+    .detail-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+    }
+
+    .resp-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+
+    .tip-box strong {
+      color: #fbbf24;
+    }
+
+    /* ==========================================================================
+       5. 하단 레퍼런스 치트시트 (심플 2-테이블 DB 스키마 + 프로토콜 규격)
+       ========================================================================== */
+    .reference-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .reference-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .spec-table th, .spec-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .spec-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .spec-table td code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appRoot">
+    <!-- 1. 상단 헤더 -->
+    <header class="header">
+      <div class="header-title-group">
+        <h1>AIoT 기반 차세대 스마트 팩토리 — 하이브리드 시스템 아키텍처</h1>
+        <p>Ubuntu 호스트(FastAPI · 자유위치 YOLO/IK · 로컬 스토리지 · PyQt6) + Docker Compose(Mosquitto · MySQL 8)</p>
+      </div>
+      <div class="header-badges">
+        <span class="pill-badge"><span class="pill-dot" style="background: var(--zone-edge);"></span>Edge 3-Node + Cam</span>
+        <span class="pill-badge"><span class="pill-dot" style="background: var(--zone-host);"></span>Ubuntu Host 직결</span>
+        <span class="pill-badge"><span class="pill-dot" style="background: var(--zone-docker);"></span>Docker 인프라 2종</span>
+      </div>
+    </header>
+
+    <!-- 2. 시나리오 탭 & MVP 범위 토글 -->
+    <section class="controls-bar" aria-label="아키텍처 필터 컨트롤">
+      <div class="scenario-tabs" id="scenarioTabs" role="tablist"></div>
+      <div class="scope-toggle-group" role="group" aria-label="구현 범위 토글">
+        <button type="button" class="scope-btn active" id="btnScopeAll" data-scope="all">전체 기능 (MVP + 선택)</button>
+        <button type="button" class="scope-btn" id="btnScopeMvp" data-scope="mvp">핵심 MVP만 강조</button>
+      </div>
+    </section>
+
+    <!-- 3. 3-Zone 아키텍처 다이어그램 + 동적 SVG 화살표 오버레이 -->
+    <section class="diagram-wrapper" id="diagramWrapper" aria-label="시스템 아키텍처 다이어그램">
+      <svg class="svg-overlay" id="svgOverlay" aria-hidden="true">
+        <defs>
+          <marker id="arrow-mvp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"></path>
+          </marker>
+          <marker id="arrow-opt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"></path>
+          </marker>
+          <marker id="arrow-mqtt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"></path>
+          </marker>
+          <marker id="arrow-hw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"></path>
+          </marker>
+        </defs>
+        <g id="svgEdgesGroup"></g>
+      </svg>
+
+      <div class="zones-grid">
+        <!-- Zone 1: Edge Hardware -->
+        <div class="zone-box zone-edge">
+          <div class="zone-header">
+            <div class="zone-title-row">
+              <h2 class="zone-title">Zone 1. Edge Hardware</h2>
+              <span class="zone-tag">3-Node + Cam</span>
+            </div>
+            <p class="zone-subtitle">실물 장치 (Arduino Uno ×1, ESP32 ×2, 고정 탑뷰 웹캠)</p>
+          </div>
+          <div id="zone-edge-nodes" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+
+        <!-- Zone 2: Ubuntu Host Local -->
+        <div class="zone-box zone-host">
+          <div class="zone-header">
+            <div class="zone-title-row">
+              <h2 class="zone-title">Zone 2. Ubuntu Host Local</h2>
+              <span class="zone-tag">Native OS</span>
+            </div>
+            <p class="zone-subtitle">호스트 네이티브 실행 · USB/웹캠 직결 (컨테이너 패스스루 없음)</p>
+          </div>
+          <div id="zone-host-nodes" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+
+        <!-- Zone 3: Docker Compose -->
+        <div class="zone-box zone-docker">
+          <div class="zone-header">
+            <div class="zone-title-row">
+              <h2 class="zone-title">Zone 3. Docker Compose</h2>
+              <span class="zone-tag">docker-compose.yml</span>
+            </div>
+            <p class="zone-subtitle">인프라 2종만 컨테이너 격리 (Mosquitto + MySQL 8)</p>
+          </div>
+          <div id="zone-docker-nodes" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 단계별 실행 흐름 & 선택 노드 상세 정보 -->
+    <section class="info-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title" id="stepsPanelTitle">단계별 실행 흐름</h3>
+          <span class="panel-hint">단계를 클릭하면 해당 경로를 강조합니다</span>
+        </div>
+        <div class="steps-list" id="stepsList"></div>
+      </div>
+
+      <div class="panel-card" id="detailPanel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="detailTitle">노드 상세 정보</h3>
+          <span class="panel-hint" id="detailZoneBadge">노드를 클릭해 확인하세요</span>
+        </div>
+        <div id="detailBody"></div>
+      </div>
+    </section>
+
+    <!-- 5. 하단 팀 공유용 치트시트 (심플 2-테이블 DB 스키마 + 프로토콜 규격) -->
+    <section class="reference-grid" aria-label="DB 스키마 및 통신 프로토콜 요약">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">심플 MySQL 8 스키마 (2 Tables · init.sql)</h3>
+          <span class="panel-hint">Docker Volume 영구 저장</span>
+        </div>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th style="width:26%;">테이블명</th>
+              <th>핵심 컬럼 및 역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>admins</code></td>
+              <td>
+                <code>id</code> (PK), <code>rfid_uid</code> (UNIQUE), <code>name</code>, <code>is_active</code> (BOOL), <code>created_at</code><br />
+                <span style="color:var(--text-muted);">관리자 RFID 인증 및 등록·수정·삭제(CRUD)</span>
+              </td>
+            </tr>
+            <tr>
+              <td><code>inspection_logs</code></td>
+              <td>
+                <code>id</code> (PK), <code>timestamp</code>, <code>pred_class</code> (good/defect), <code>confidence</code>, <code>image_path</code>, <code>is_false_positive</code> (선택)<br />
+                <span style="color:var(--text-muted);">분류 로그 + 로컬 이미지 경로(<code>./storage/images/...</code>) + 오탐 플래그</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">통신 프로토콜 치트시트 (Serial · MQTT · REST/WS)</h3>
+          <span class="panel-hint">Day 1 규격 동결 기준</span>
+        </div>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">구간</th>
+              <th>토픽 / 명령 포맷</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>USB Serial</strong><br /><span style="color:var(--text-muted);">PC ↔ Uno</span></td>
+              <td>
+                <code>UNLOCK</code>, <code>MOVE,b,s,e,g</code> → <code>DONE</code>, <code>HB</code> (500ms)<br />
+                (선택) <code>EVT,ESTOP</code>, <code>RESET</code>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>MQTT (:1883)</strong><br /><span style="color:var(--text-muted);">PC ↔ ESP32</span></td>
+              <td>
+                RFID: <code>factory/rfid/scan</code>, <code>factory/rfid/feedback</code><br />
+                AGV: <code>factory/agv/cmd</code> (<code>DUMP</code>), <code>factory/agv/status</code> (<code>RETURNED</code>), <code>factory/agv/online</code> (LWT)
+              </td>
+            </tr>
+            <tr>
+              <td><strong>REST / WS</strong><br /><span style="color:var(--text-muted);">FastAPI ↔ PyQt6</span></td>
+              <td>
+                <code>/admins</code> CRUD, <code>/logs</code>, <code>WS /ws/telemetry</code>, <code>GET /video_feed</code><br />
+                (선택) <code>PATCH /logs/{id}</code> (오탐), <code>POST /safety/reset</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      AIoT 기반 차세대 스마트 팩토리 (5일 팀 프로젝트) · 단일 HTML 오프라인 공유용 아키텍처 명세서
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       데이터 정의: 구역, 노드(10개), 시나리오(6개), 단계별 흐름
+       ========================================================================== */
+    const ZONES = {
+      edge: { label: 'Zone 1 · Edge Hardware', color: '#f59e0b' },
+      host: { label: 'Zone 2 · Ubuntu Host Local', color: '#38bdf8' },
+      docker: { label: 'Zone 3 · Docker Compose', color: '#10b981' }
+    };
+
+    const NODES = [
+      // Zone 1: Edge Hardware
+      {
+        id: 'node_arm',
+        zone: 'edge',
+        name: 'Node 1. 로봇팔 & 안전 제어반 (Arduino Uno)',
+        owner: '백엔드 총괄',
+        endpoint: 'USB Serial /dev/ttyACM0 (115200 bps)',
+        techStack: 'Arduino Uno, 4축 서보(D3/D5/D6/D9), 외부 5V 전원, (선택) E-STOP(D2)·릴레이(D7)·부저(D8)·온도(A0)',
+        summary: '시리얼 각도 명령 수신 및 보간 이동, (선택) 비상정지 시 로컬 릴레이 물리 차단',
+        optionalBadge: '선택: E-STOP 버튼·릴레이·온도센서',
+        responsibilities: [
+          'PC로부터 MOVE,b,s,e,g 명령 수신 후 20ms 간격 부드러운 서보 보간 이동 및 DONE 회신',
+          '외부 5V 전원으로 서보 4개 구동 (아두이노 5V 핀 과부하 방지)',
+          '(선택) E-STOP 버튼·과열·Heartbeat 단절 시 PC 응답을 기다리지 않고 릴레이로 서보 전원 즉시 차단'
+        ],
+        tip: 'PC와 USB 유선 직결로 지연을 최소화하고, 복잡한 IK 연산은 PC(Python)에 맡겨 펌웨어를 가볍게 유지하세요.'
+      },
+      {
+        id: 'node_cam',
+        zone: 'edge',
+        name: '고정 탑뷰 웹캠',
+        owner: '비전 AI + RFID',
+        endpoint: 'USB /dev/video0',
+        techStack: 'USB 웹캠 (작업대 상단 수직 고정 지그)',
+        summary: '양품·불량 모형 실시간 촬영 및 호모그래피 4점 캘리브레이션 기준 제공',
+        optionalBadge: null,
+        responsibilities: [
+          '작업대 전체 영역을 일정한 높이에서 수직(Top-View) 촬영',
+          '호모그래피(Homography) 4점 기준 좌표 캘리브레이션용 영상 프레임 공급'
+        ],
+        tip: '우분투 호스트에서 /dev/video0로 직접 열어 도커 컨테이너 디바이스 패스스루 문제를 원천 제거합니다.'
+      },
+      {
+        id: 'node_rfid',
+        zone: 'edge',
+        name: 'Node 2. 관리자 RFID 단말 (ESP32 #1)',
+        owner: '비전 AI + RFID',
+        endpoint: '2.4GHz Wi-Fi → MQTT :1883',
+        techStack: 'ESP32, RFID-RC522 (SPI, 3.3V), 상태 LED · 부저, PubSubClient',
+        summary: '카드 태그 시 UID 발행 및 인증·등록 대기 피드백 수신',
+        optionalBadge: null,
+        responsibilities: [
+          '관리자 카드 태그 시 factory/rfid/scan 토픽으로 UID JSON 발행',
+          'factory/rfid/feedback 수신 결과(AUTH_OK / DENIED / REG_WAIT)에 따라 LED·부저 출력'
+        ],
+        tip: 'RC522는 3.3V 전용이라 5V 우노보다 ESP32 직결이 안전합니다. 인증 로직은 전부 백엔드에 두고 단말은 30줄 내외로 단순화하세요.'
+      },
+      {
+        id: 'node_agv',
+        zone: 'edge',
+        name: 'Node 3. 불량 폐기 라인트레이서 AGV (ESP32 #2)',
+        owner: 'AGV 담당',
+        endpoint: '2.4GHz Wi-Fi → MQTT :1883',
+        techStack: 'ESP32, IR 라인 센서(ADC1), L298N DC 모터, 덤프 서보, PubSubClient(LWT)',
+        summary: '불량 도크 대기, 폐기 명령 수신 시 라인 주행·덤프·복귀 및 LWT 오프라인 감지',
+        optionalBadge: null,
+        responsibilities: [
+          '불량품 대기 도크에 정차해 로봇팔이 내려놓는 불량품을 트레이에 적재',
+          'factory/agv/cmd(DUMP) 수신 시 폐기 구역 주행 → 덤프 배출 → 도크 복귀 후 RETURNED 보고',
+          'MQTT LWT(Last Will) 설정으로 배터리 방전·연결 끊김 시 즉시 OFFLINE 알림'
+        ],
+        tip: 'ESP32는 Wi-Fi 사용 시 ADC2 핀을 못 쓰므로 IR 센서는 반드시 ADC1(GPIO 32~39)만 사용하고, delay() 대신 millis()를 권장합니다.'
+      },
+
+      // Zone 2: Ubuntu Host Local
+      {
+        id: 'host_vision',
+        zone: 'host',
+        name: 'Vision AI + 자유위치 IK 모듈 (Python)',
+        owner: '비전 AI + 백엔드',
+        endpoint: '/dev/video0 직결 (Python Module)',
+        techStack: 'Python, OpenCV, YOLO11n(good/defect), Homography, 4축 해석해 IK',
+        summary: '객체 분류 및 픽셀(u,v) 추출 → 로봇 기준 좌표(x,y,z) 변환 → 서보 각도(b,s,e,g) 산출',
+        optionalBadge: null,
+        responsibilities: [
+          'YOLO11n 모델로 양품/불량품 분류 및 객체 중심 픽셀 좌표 (u, v) 추출',
+          '호모그래피 행렬로 (u, v) → 로봇팔 기준 평면 좌표 (x, y) 변환 + 고정 높이 z 적용',
+          '4축 역기구학(IK)으로 목표 서보 각도 (b, s, e, g) 시퀀스 산출'
+        ],
+        tip: 'IK 수식 자체보다 아크릴 링크 길이 실측, 서보 영점(90°) 및 저가 서보 기어 유격 보정 시간을 넉넉히 잡는 것이 핵심입니다.'
+      },
+      {
+        id: 'host_fastapi',
+        zone: 'host',
+        name: 'FastAPI 중앙 서버 & 오케스트레이터',
+        owner: '백엔드 총괄',
+        endpoint: '0.0.0.0:8000 (REST · WS · StaticFiles)',
+        techStack: 'FastAPI, pyserial, paho-mqtt / aiomqtt, PyMySQL',
+        summary: '공장 FSM(LOCKED/IDLE/SORTING/WAITING_AGV/ESTOP), 시리얼 제어, 관리자 CRUD, 불량 카운터',
+        optionalBadge: '선택: 비상정지 복구 · 오탐 API',
+        responsibilities: [
+          '전체 스마트 팩토리 상태 머신(FSM) 관리 및 불량 누적 N개 도달 시 AGV 출동·WAITING_AGV 인터락 제어',
+          '로컬 Docker 컨테이너(localhost:1883, localhost:3306)와 직접 통신',
+          'pyserial로 Node 1(Uno) 제어 및 PyQt6 대시보드용 REST·WebSocket·MJPEG 스트림 제공'
+        ],
+        tip: '외부 접속을 위해 uvicorn 실행 시 --host 0.0.0.0으로 바인딩하고 우분투 방화벽(ufw allow 8000)을 열어두세요.'
+      },
+      {
+        id: 'host_storage',
+        zone: 'host',
+        name: '로컬 이미지 스토리지',
+        owner: '백엔드 총괄',
+        endpoint: './storage/images/ (Local FS)',
+        techStack: 'Ubuntu 로컬 디스크 + FastAPI StaticFiles',
+        summary: '분류 원본·추론 결과 이미지 파일 저장 및 대시보드 URL 서빙',
+        optionalBadge: null,
+        responsibilities: [
+          '분류 완료 시점의 탑뷰 추론 이미지를 ./storage/images/ 폴더에 타임스탬프 파일명으로 저장',
+          'FastAPI StaticFiles 마운트를 통해 PyQt6 관제 화면에서 이미지 URL로 즉시 조회'
+        ],
+        tip: 'MinIO 같은 별도 스토리지 컨테이너 없이 로컬 폴더 + MySQL 경로 문자열만으로 5일 일정에 맞게 단순화했습니다.'
+      },
+      {
+        id: 'host_gui',
+        zone: 'host',
+        name: 'PyQt6 관제 대시보드',
+        owner: '관제 대시보드 담당',
+        endpoint: 'REST + WS /ws/telemetry + /video_feed',
+        techStack: 'Python, PyQt6, WebSocket Client, Requests',
+        summary: '실시간 추론 영상, 수율·불량 통계, 관리자 CRUD, 분류 로그·이미지 뷰어',
+        optionalBadge: '선택: 오탐 신고 · E-STOP 경보',
+        responsibilities: [
+          '실시간 탑뷰 추론 영상(MJPEG) 및 수율·불량 누적 카운트·AGV 상태 모니터링',
+          '관리자 등록·수정·삭제 UI 및 분류 로그·저장 이미지 조회',
+          '(선택) 오탐 신고 버튼 클릭(PATCH /logs/{id}) 및 비상정지 긴급 팝업·복구 승인'
+        ],
+        tip: 'Day 1 오전에 백엔드 API JSON 명세만 먼저 확정하고 Mock 데이터로 화면을 병렬 개발하면 통합이 빠릅니다.'
+      },
+
+      // Zone 3: Docker Compose
+      {
+        id: 'docker_mqtt',
+        zone: 'docker',
+        name: 'Eclipse Mosquitto (Docker 컨테이너)',
+        owner: '백엔드 총괄',
+        endpoint: '0.0.0.0:1883 (Docker Port)',
+        techStack: 'eclipse-mosquitto:2, mosquitto.conf (listener 1883, allow_anonymous true)',
+        summary: 'RFID·AGV(ESP32) ↔ FastAPI 간 경량 MQTT 메시지 브로커',
+        optionalBadge: null,
+        responsibilities: [
+          'factory/rfid/scan, factory/rfid/feedback 토픽 중계',
+          'factory/agv/cmd, factory/agv/status, factory/agv/online(LWT) 토픽 중계',
+          'MQTT Explorer 등으로 백엔드 없이도 ESP32 단독 통신 테스트 지원'
+        ],
+        tip: 'Mosquitto 2.x 기본값은 로컬 전용이라 외부 ESP32가 막힙니다. mosquitto.conf에 listener 1883, allow_anonymous true와 ufw allow 1883이 필수입니다.'
+      },
+      {
+        id: 'docker_mysql',
+        zone: 'docker',
+        name: 'MySQL 8 (Docker 컨테이너 + 볼륨)',
+        owner: '백엔드 총괄',
+        endpoint: '127.0.0.1:3306 (Docker Port)',
+        techStack: 'mysql:8.0, Docker Volume, init.sql (심플 2-테이블)',
+        summary: '관리자 정보(admins)와 분류 로그(inspection_logs) 영구 저장',
+        optionalBadge: '선택: is_false_positive 플래그',
+        responsibilities: [
+          'admins 테이블: 관리자 RFID UID, 이름, 활성 상태 저장 및 CRUD 처리',
+          'inspection_logs 테이블: 양품/불량 판정, 신뢰도, 로컬 이미지 경로, 오탐 여부 저장'
+        ],
+        tip: '컨테이너 최초 기동 시 /docker-entrypoint-initdb.d/init.sql로 테이블 2개를 자동 생성하면 별도 마이그레이션 툴이 필요 없습니다.'
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 'all',
+        label: '전체 아키텍처',
+        optional: false,
+        description: '3개 실행 경계(Edge Hardware · Ubuntu Host Local · Docker Compose)와 주요 통신 경로를 한눈에 확인합니다.',
+        steps: [
+          { from: 'node_rfid', to: 'docker_mqtt', proto: 'MQTT :1883', payload: 'RFID 카드 UID 발행 및 LED 피드백 수신', optional: false, color: 'mqtt' },
+          { from: 'node_agv', to: 'docker_mqtt', proto: 'MQTT :1883', payload: 'AGV 폐기 명령(DUMP) 수신 및 상태(RETURNED)·LWT 보고', optional: false, color: 'mqtt' },
+          { from: 'docker_mqtt', to: 'host_fastapi', proto: 'MQTT Local', payload: 'localhost:1883 브로커 연동 (ESP32 ↔ FastAPI 중계)', optional: false, color: 'mqtt' },
+          { from: 'node_cam', to: 'host_vision', proto: 'USB /dev/video0', payload: '탑뷰 카메라 프레임 직결 → YOLO11n + 호모그래피 + 4축 IK', optional: false, color: 'hw' },
+          { from: 'host_vision', to: 'host_fastapi', proto: 'Python Call', payload: '분류 결과(good/defect) 및 자유위치 서보 각도 시퀀스 전달', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'node_arm', proto: 'USB Serial', payload: '/dev/ttyACM0 (115200bps) 로봇팔 각도 제어 · (선택) E-STOP', optional: false, color: 'hw' },
+          { from: 'host_fastapi', to: 'host_storage', proto: 'Local FS', payload: './storage/images/ 추론 이미지 저장 및 StaticFiles 서빙', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'docker_mysql', proto: 'SQL :3306', payload: 'localhost:3306 admins / inspection_logs 조회·저장', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'host_gui', proto: 'REST + WS', payload: 'PyQt6 대시보드 실시간 영상(/video_feed)·상태 푸시·CRUD', optional: false, color: 'mvp' }
+        ]
+      },
+      {
+        id: 'auth',
+        label: '1. RFID 인증·시동',
+        optional: false,
+        description: '등록된 관리자가 RFID 카드를 태그하면 MySQL 검증 후 로봇팔 시동(UNLOCK)이 허가됩니다.',
+        steps: [
+          { from: 'node_rfid', to: 'docker_mqtt', proto: 'MQTT Pub', payload: 'factory/rfid/scan → {"uid": "A1B2C3D4"}', optional: false, color: 'mqtt' },
+          { from: 'docker_mqtt', to: 'host_fastapi', proto: 'MQTT Sub', payload: 'FastAPI가 태그된 UID 수신 및 인증 프로세스 시작', optional: false, color: 'mqtt' },
+          { from: 'host_fastapi', to: 'docker_mysql', proto: 'SQL SELECT', payload: 'admins 테이블에서 rfid_uid 및 is_active=1 검증', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'docker_mqtt', proto: 'MQTT Pub', payload: 'factory/rfid/feedback → {"status": "AUTH_OK"} (단말 LED·부저 피드백)', optional: false, color: 'mqtt' },
+          { from: 'host_fastapi', to: 'node_arm', proto: 'USB Serial', payload: 'UNLOCK 명령 전송 → 로봇팔 시동 허가 (IDLE 전환)', optional: false, color: 'hw' },
+          { from: 'host_fastapi', to: 'host_gui', proto: 'WS Push', payload: '관제 대시보드에 현재 로그인 관리자 세션 표시', optional: false, color: 'mvp' }
+        ]
+      },
+      {
+        id: 'vision_ik',
+        label: '2. 자유위치 비전·IK 분류',
+        optional: false,
+        description: '탑뷰 웹캠 영상으로 양품/불량품과 자유 위치를 인식하고, 4축 IK로 로봇팔을 이동해 분류한 뒤 이미지와 로그를 저장합니다.',
+        steps: [
+          { from: 'node_cam', to: 'host_vision', proto: 'USB /dev/video0', payload: '고정 탑뷰 카메라에서 작업대 실시간 프레임 획득', optional: false, color: 'hw' },
+          { from: 'host_vision', to: 'host_fastapi', proto: 'Python Module', payload: 'YOLO11n 분류 + 호모그래피 (u,v)→(x,y) + 4축 IK 각도 산출', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'node_arm', proto: 'USB Serial', payload: 'MOVE,b,s,e,g 시퀀스 전송 → 양품존/AGV 트레이 분류 후 DONE 수신', optional: false, color: 'hw' },
+          { from: 'host_fastapi', to: 'host_storage', proto: 'Local FS', payload: './storage/images/{timestamp}.jpg 원본·추론 이미지 저장', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'docker_mysql', proto: 'SQL INSERT', payload: 'inspection_logs 테이블에 판정 결과·신뢰도·이미지 경로 기록', optional: false, color: 'mvp' },
+          { from: 'host_fastapi', to: 'host_gui', proto: 'MJPEG + WS', payload: '실시간 추론 영상 스트림 및 수율·분류 로그 즉시 갱신', optional: false, color: 'mvp' }
+        ]
+      },
+      {
+        id: 'agv',
+        label: '3. AGV 불량 폐기',
+        optional: false,
+        description: '불량품이 기준 개수(N개)에 도달하면 로봇팔을 대기(WAITING_AGV)시키고 AGV를 출동시켜 폐기 후 복귀합니다.',
+        steps: [
+          { from: 'host_fastapi', to: 'docker_mqtt', proto: 'MQTT Pub', payload: '불량 N개 도달 → 로봇팔 WAITING_AGV 전환 + factory/agv/cmd {"action":"DUMP"}', optional: false, color: 'mqtt' },
+          { from: 'docker_mqtt', to: 'node_agv', proto: 'MQTT Sub', payload: 'ESP32 #2가 DUMP 명령 수신 → 폐기 구역 라인 주행·덤프·도크 복귀', optional: false, color: 'mqtt' },
+          { from: 'node_agv', to: 'docker_mqtt', proto: 'MQTT Pub', payload: 'factory/agv/status {"state":"RETURNED"} 보고 (+ LWT 오프라인 감시)', optional: false, color: 'mqtt' },
+          { from: 'docker_mqtt', to: 'host_fastapi', proto: 'MQTT Sub', payload: '도크 복귀 확인 → 불량 카운트 초기화 및 로봇팔 자동 작업 재개', optional: false, color: 'mqtt' },
+          { from: 'host_fastapi', to: 'host_gui', proto: 'WS Push', payload: '대시보드에 AGV 복귀 완료 및 정상 가동 상태 표시', optional: false, color: 'mvp' }
+        ]
+      },
+      {
+        id: 'estop',
+        label: '4. 비상정지 (선택)',
+        optional: true,
+        description: '버튼 눌림이나 과열 감지 시 아두이노가 로컬에서 서보 전원을 물리 차단하고, 관리자 승인 후 복구합니다.',
+        steps: [
+          { from: 'node_arm', to: 'host_fastapi', proto: 'USB Serial', payload: '버튼·과열 감지 즉시 릴레이 물리 차단 + EVT,ESTOP 전송', optional: true, color: 'opt' },
+          { from: 'host_fastapi', to: 'host_gui', proto: 'WS Push', payload: '관제 대시보드에 긴급 비상정지 경보 팝업 표시', optional: true, color: 'opt' },
+          { from: 'host_gui', to: 'host_fastapi', proto: 'REST POST', payload: 'POST /safety/reset — 관리자 복구 승인(Ack) 요청', optional: true, color: 'opt' },
+          { from: 'host_fastapi', to: 'node_arm', proto: 'USB Serial', payload: 'RESET 명령 전송 → 안전 상태 확인 후 릴레이 복구 허가', optional: true, color: 'opt' }
+        ]
+      },
+      {
+        id: 'false_positive',
+        label: '5. 오탐 신고 (선택)',
+        optional: true,
+        description: '관리자가 대시보드에서 오탐 항목을 신고하면 DB 플래그를 갱신해 추후 재학습 데이터로 활용합니다.',
+        steps: [
+          { from: 'host_gui', to: 'host_fastapi', proto: 'REST PATCH', payload: 'PATCH /logs/{id} — 관리자가 분류 로그에서 오탐 신고 버튼 클릭', optional: true, color: 'opt' },
+          { from: 'host_fastapi', to: 'docker_mysql', proto: 'SQL UPDATE', payload: 'inspection_logs.is_false_positive = TRUE 갱신', optional: true, color: 'opt' }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       애플리케이션 상태 및 DOM 참조
+       ========================================================================== */
+    const state = {
+      scenarioId: 'all',
+      scope: 'all', // 'all' | 'mvp'
+      selectedNodeId: 'host_fastapi',
+      focusedStepIdx: null
+    };
+
+    const els = {
+      appRoot: document.getElementById('appRoot'),
+      scenarioTabs: document.getElementById('scenarioTabs'),
+      btnScopeAll: document.getElementById('btnScopeAll'),
+      btnScopeMvp: document.getElementById('btnScopeMvp'),
+      zoneEdge: document.getElementById('zone-edge-nodes'),
+      zoneHost: document.getElementById('zone-host-nodes'),
+      zoneDocker: document.getElementById('zone-docker-nodes'),
+      diagramWrapper: document.getElementById('diagramWrapper'),
+      svgOverlay: document.getElementById('svgOverlay'),
+      svgEdgesGroup: document.getElementById('svgEdgesGroup'),
+      stepsPanelTitle: document.getElementById('stepsPanelTitle'),
+      stepsList: document.getElementById('stepsList'),
+      detailTitle: document.getElementById('detailTitle'),
+      detailZoneBadge: document.getElementById('detailZoneBadge'),
+      detailBody: document.getElementById('detailBody')
+    };
+
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    const scenarioMap = Object.fromEntries(SCENARIOS.map(s => [s.id, s]));
+
+    /* ==========================================================================
+       초기 렌더링: 탭, 노드 카드
+       ========================================================================== */
+    function renderTabs() {
+      els.scenarioTabs.innerHTML = '';
+      SCENARIOS.forEach(sc => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn' + (sc.optional ? ' optional-tab' : '');
+        btn.dataset.scenario = sc.id;
+        btn.textContent = sc.label;
+        btn.addEventListener('click', () => {
+          state.scenarioId = sc.id;
+          state.focusedStepIdx = null;
+          updateUI();
+        });
+        els.scenarioTabs.appendChild(btn);
+      });
+    }
+
+    function renderNodeCards() {
+      els.zoneEdge.innerHTML = '';
+      els.zoneHost.innerHTML = '';
+      els.zoneDocker.innerHTML = '';
+
+      NODES.forEach(node => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'node-card';
+        card.id = 'card-' + node.id;
+        card.dataset.nodeId = node.id;
+
+        card.innerHTML = `
+          <div class="node-top">
+            <h3 class="node-name">${node.name}</h3>
+            <span class="owner-badge">${node.owner}</span>
+          </div>
+          <div class="node-endpoint">${node.endpoint}</div>
+          <p class="node-summary">${node.summary}</p>
+          ${node.optionalBadge ? `<span class="opt-inline-badge">${node.optionalBadge}</span>` : ''}
+        `;
+
+        card.addEventListener('click', () => {
+          state.selectedNodeId = node.id;
+          updateDetailPanel();
+          updateNodeHighlights();
+        });
+
+        if (node.zone === 'edge') els.zoneEdge.appendChild(card);
+        else if (node.zone === 'host') els.zoneHost.appendChild(card);
+        else els.zoneDocker.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       상태 반영: 탭, 노드 하이라이트, 단계 리스트, 상세 패널, SVG 화살표
+       ========================================================================== */
+    function updateUI() {
+      // 1. MVP 모드 클래스 토글
+      els.appRoot.classList.toggle('mvp-mode', state.scope === 'mvp');
+      els.btnScopeAll.classList.toggle('active', state.scope === 'all');
+      els.btnScopeMvp.classList.toggle('active', state.scope === 'mvp');
+
+      // 2. 시나리오 탭 활성 상태 갱신
+      els.scenarioTabs.querySelectorAll('.tab-btn').forEach(btn => {
+        const sc = scenarioMap[btn.dataset.scenario];
+        btn.classList.toggle('active', sc.id === state.scenarioId);
+        btn.classList.toggle('dimmed-by-mvp', state.scope === 'mvp' && sc.optional);
+      });
+
+      updateNodeHighlights();
+      renderStepsList();
+      updateDetailPanel();
+      requestAnimationFrame(drawSvgEdges);
+    }
+
+    function updateNodeHighlights() {
+      const sc = scenarioMap[state.scenarioId];
+      const activeNodeIds = new Set();
+
+      if (state.focusedStepIdx !== null && sc.steps[state.focusedStepIdx]) {
+        const step = sc.steps[state.focusedStepIdx];
+        activeNodeIds.add(step.from);
+        activeNodeIds.add(step.to);
+      } else if (state.scenarioId === 'all') {
+        NODES.forEach(n => activeNodeIds.add(n.id));
+      } else {
+        sc.steps.forEach(st => {
+          activeNodeIds.add(st.from);
+          activeNodeIds.add(st.to);
+        });
+      }
+
+      NODES.forEach(node => {
+        const card = document.getElementById('card-' + node.id);
+        if (!card) return;
+        const isSelected = node.id === state.selectedNodeId;
+        const isActive = activeNodeIds.has(node.id);
+
+        card.classList.toggle('selected', isSelected);
+        card.classList.toggle('active-in-flow', state.scenarioId !== 'all' && isActive);
+        card.classList.toggle('dimmed', !isActive);
+      });
+    }
+
+    function renderStepsList() {
+      const sc = scenarioMap[state.scenarioId];
+      els.stepsPanelTitle.textContent = `단계별 실행 흐름 — ${sc.label}`;
+      els.stepsList.innerHTML = '';
+
+      sc.steps.forEach((step, idx) => {
+        const fromNode = nodeMap[step.from];
+        const toNode = nodeMap[step.to];
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'step-item' + (state.focusedStepIdx === idx ? ' active-step' : '');
+
+        if (state.scope === 'mvp' && step.optional) {
+          item.style.opacity = '0.45';
+        }
+
+        const shortFrom = fromNode.name.split('(')[0].trim();
+        const shortTo = toNode.name.split('(')[0].trim();
+
+        item.innerHTML = `
+          <span class="step-num ${step.optional ? 'opt-num' : ''}">${idx + 1}</span>
+          <div class="step-content">
+            <div class="step-route">
+              <span>${shortFrom} → ${shortTo}</span>
+              <span class="proto-tag">${step.proto}</span>
+            </div>
+            <div class="step-payload">${step.payload}</div>
+          </div>
+        `;
+
+        item.addEventListener('click', () => {
+          state.focusedStepIdx = state.focusedStepIdx === idx ? null : idx;
+          state.selectedNodeId = step.to;
+          updateNodeHighlights();
+          renderStepsList();
+          updateDetailPanel();
+          drawSvgEdges();
+        });
+
+        els.stepsList.appendChild(item);
+      });
+    }
+
+    function updateDetailPanel() {
+      const node = nodeMap[state.selectedNodeId] || NODES[0];
+      const zoneMeta = ZONES[node.zone];
+
+      els.detailTitle.textContent = node.name;
+      els.detailZoneBadge.textContent = zoneMeta.label;
+      els.detailZoneBadge.style.color = zoneMeta.color;
+
+      const respHtml = node.responsibilities.map(r => `<li>${r}</li>`).join('');
+
+      els.detailBody.innerHTML = `
+        <div class="detail-meta-grid">
+          <div class="meta-box">
+            <div class="meta-label">담당 역할</div>
+            <div class="meta-value">${node.owner}</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">포트 · 디바이스 경로</div>
+            <div class="meta-value mono">${node.endpoint}</div>
+          </div>
+        </div>
+        <div class="meta-box" style="margin-bottom:12px;">
+          <div class="meta-label">기술 스택 · 하드웨어 구성</div>
+          <div class="meta-value" style="font-weight:500; color:var(--text-secondary);">${node.techStack}</div>
+        </div>
+        <div class="detail-section-title">핵심 역할</div>
+        <ul class="resp-list">${respHtml}</ul>
+        <div class="tip-box">
+          <strong>현장 팁:</strong> ${node.tip}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       동적 SVG 방향 화살표 및 단계 번호 배지 계산
+       ========================================================================== */
+    function getStrokeColor(colorKey) {
+      if (colorKey === 'opt') return '#c084fc';
+      if (colorKey === 'mqtt') return '#10b981';
+      if (colorKey === 'hw') return '#f59e0b';
+      return '#38bdf8';
+    }
+
+    function getMarkerId(colorKey) {
+      if (colorKey === 'opt') return 'url(#arrow-opt)';
+      if (colorKey === 'mqtt') return 'url(#arrow-mqtt)';
+      if (colorKey === 'hw') return 'url(#arrow-hw)';
+      return 'url(#arrow-mvp)';
+    }
+
+    function drawSvgEdges() {
+      const sc = scenarioMap[state.scenarioId];
+      const wrapperRect = els.diagramWrapper.getBoundingClientRect();
+      els.svgOverlay.setAttribute('viewBox', `0 0 ${wrapperRect.width} ${wrapperRect.height}`);
+      els.svgEdgesGroup.innerHTML = '';
+
+      // 같은 두 노드 사이 중복 경로 오프셋 계산
+      const pairCount = {};
+
+      sc.steps.forEach((step, idx) => {
+        const fromEl = document.getElementById('card-' + step.from);
+        const toEl = document.getElementById('card-' + step.to);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const x1Center = r1.left - wrapperRect.left + r1.width / 2;
+        const y1Center = r1.top - wrapperRect.top + r1.height / 2;
+        const x2Center = r2.left - wrapperRect.left + r2.width / 2;
+        const y2Center = r2.top - wrapperRect.top + r2.height / 2;
+
+        const pairKey = [step.from, step.to].sort().join('__');
+        pairCount[pairKey] = (pairCount[pairKey] || 0) + 1;
+        const offsetIndex = pairCount[pairKey] - 1;
+        const curveShift = offsetIndex === 0 ? 0 : (offsetIndex % 2 === 1 ? 18 : -18) * Math.ceil(offsetIndex / 2);
+
+        let sx, sy, tx, ty, cx1, cy1, cx2, cy2;
+        const dx = x2Center - x1Center;
+        const dy = y2Center - y1Center;
+
+        if (Math.abs(dx) > 90) {
+          // 서로 다른 열(Zone) 간 연결: 좌우 가장자리에서 출발/도착
+          const goingRight = dx > 0;
+          sx = goingRight ? (r1.right - wrapperRect.left) : (r1.left - wrapperRect.left);
+          sy = y1Center + curveShift * 0.5;
+          tx = goingRight ? (r2.left - wrapperRect.left) : (r2.right - wrapperRect.left);
+          ty = y2Center + curveShift * 0.5;
+
+          const bend = Math.max(42, Math.abs(tx - sx) * 0.42);
+          cx1 = goingRight ? sx + bend : sx - bend;
+          cy1 = sy + curveShift;
+          cx2 = goingRight ? tx - bend : tx + bend;
+          cy2 = ty + curveShift;
+        } else {
+          // 같은 열(Zone) 내부 연결: 우측 바깥으로 부드럽게 휘어 연결
+          sx = r1.right - wrapperRect.left;
+          sy = y1Center;
+          tx = r2.right - wrapperRect.left;
+          ty = y2Center;
+          const outBend = 34 + offsetIndex * 14;
+          cx1 = sx + outBend;
+          cy1 = sy;
+          cx2 = tx + outBend;
+          cy2 = ty;
+        }
+
+        const pathD = `M ${sx} ${sy} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${tx} ${ty}`;
+        const strokeColor = getStrokeColor(step.color);
+
+        const isFocused = state.focusedStepIdx === idx;
+        const isDimmedByFocus = state.focusedStepIdx !== null && !isFocused;
+        const isDimmedByMvp = state.scope === 'mvp' && step.optional;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('marker-end', getMarkerId(step.color));
+        path.classList.add('flow-path');
+        if (isFocused) path.classList.add('focused-edge');
+        if (isDimmedByFocus || isDimmedByMvp) path.classList.add('dimmed-edge');
+        els.svgEdgesGroup.appendChild(path);
+
+        // 시나리오 개별 보기에서는 화살표 중간에 단계 번호 배지 표시
+        if (state.scenarioId !== 'all') {
+          const midX = 0.125 * sx + 0.375 * cx1 + 0.375 * cx2 + 0.125 * tx;
+          const midY = 0.125 * sy + 0.375 * cy1 + 0.375 * cy2 + 0.125 * ty;
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          if (isDimmedByFocus || isDimmedByMvp) g.setAttribute('opacity', '0.25');
+
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', midX);
+          circle.setAttribute('cy', midY);
+          circle.setAttribute('r', isFocused ? '12' : '10.5');
+          circle.setAttribute('stroke', strokeColor);
+          circle.classList.add('edge-badge-bg');
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', midX);
+          text.setAttribute('y', midY);
+          text.classList.add('edge-badge-text');
+          text.textContent = String(idx + 1);
+
+          g.appendChild(circle);
+          g.appendChild(text);
+          els.svgEdgesGroup.appendChild(g);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       이벤트 바인딩 및 초기화
+       ========================================================================== */
+    els.btnScopeAll.addEventListener('click', () => {
+      state.scope = 'all';
+      updateUI();
+    });
+
+    els.btnScopeMvp.addEventListener('click', () => {
+      state.scope = 'mvp';
+      updateUI();
+    });
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(drawSvgEdges);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => requestAnimationFrame(drawSvgEdges));
+      ro.observe(els.diagramWrapper);
+    }
+
+    window.onload = function () {
+      renderTabs();
+      renderNodeCards();
+      updateUI();
+    };
+  </script>
+</body>
+</html>

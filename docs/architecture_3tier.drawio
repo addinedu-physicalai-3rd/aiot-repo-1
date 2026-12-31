@@ -1,0 +1,157 @@
+<mxfile host="app.diagrams.net" modified="2026-12-31T03:55:00.000Z" agent="Antigravity" version="24.7.0" type="device">
+  <diagram id="smart-factory-3tier-vertical" name="3-Tier Vertical Architecture">
+    <mxGraphModel dx="1240" dy="1120" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== 타이틀 배너 ==================== -->
+        <mxCell id="title-banner" value="&lt;b style=&quot;font-size:18px;&quot;&gt;AIoT 스마트 팩토리 — 3계층 세로형 시스템 아키텍처 (v3.0)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#CBD5E1;&quot;&gt;프론트엔드(PyQt6) · 백엔드/인프라(Ubuntu Host + Docker Compose 2종) · 디바이스(Arduino Uno 1대 + ESP32 2대 + 탑뷰 웹캠)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#334155;strokeWidth=1.5;fontColor=#F8FAFC;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1160" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 3단(상단): 프론트엔드 ==================== -->
+        <mxCell id="tier-frontend" value="&lt;b style=&quot;font-size:13px;&quot;&gt;프론트엔드 (Frontend / Client Layer)&lt;/b&gt;   &lt;span style=&quot;font-size:10px;color:#4F46E5;&quot;&gt;Remote / Local PC · TCP :8000&lt;/span&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#6366F1;strokeWidth=2;fontColor=#312E81;align=left;verticalAlign=top;spacingLeft=16;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="106" width="1160" height="162" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-pyqt" value="&lt;b style=&quot;font-size:14px;&quot;&gt;PyQt6 관제 대시보드&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#475569;&quot;&gt;http://&amp;lt;Ubuntu IP&amp;gt;:8000  (SERVER_HOST 변수 1줄로 원격 노트북 ↔ 로컬 전환)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#1E293B;&quot;&gt;실시간 탑뷰 추론 영상 · 수율/불량 통계 · 관리자 CRUD · 분류 로그/이미지 뷰어 · (선택) 오탐 신고 및 E-STOP 복구 승인&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="148" width="520" height="98" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend-box" value="&lt;b style=&quot;font-size:11px;&quot;&gt;통신 방식 범례&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4F46E5&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt;  HTTP / REST / WS / MJPEG&lt;br&gt;&lt;font color=&quot;#0284C7&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt;  내부 호출 / Local FS / SQL&lt;br&gt;&lt;font color=&quot;#059669&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt;  MQTT (:1883, Wi-Fi / Local)&lt;br&gt;&lt;font color=&quot;#D97706&quot;&gt;&lt;b&gt;━━&lt;/b&gt;&lt;/font&gt;  USB 직결 (Serial / /dev/video0)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.2;fontColor=#334155;align=left;verticalAlign=middle;spacingLeft=12;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="920" y="148" width="248" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 2단(중단): 백엔드 ==================== -->
+        <mxCell id="tier-backend" value="&lt;b style=&quot;font-size:13px;&quot;&gt;백엔드 (Backend &amp;amp; Infrastructure Layer)&lt;/b&gt;   &lt;span style=&quot;font-size:10px;color:#0369A1;&quot;&gt;Ubuntu Server&lt;/span&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=2;fontColor=#0C4A6E;align=left;verticalAlign=top;spacingLeft=16;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="366" width="1160" height="366" as="geometry" />
+        </mxCell>
+
+        <!-- 2단 좌측 서브그룹: Ubuntu Host Native -->
+        <mxCell id="sub-host" value="&lt;b style=&quot;font-size:11px;&quot;&gt;Ubuntu Host 로컬 실행 (Native OS · USB/웹캠 직결)&lt;/b&gt;" style="rounded=1;arcSize=5;dashed=1;dashPattern=6 4;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#38BDF8;strokeWidth=1.5;fontColor=#0369A1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="56" y="404" width="564" height="310" as="geometry" />
+        </mxCell>
+
+        <!-- 2단 우측 서브그룹: Docker Compose -->
+        <mxCell id="sub-docker" value="&lt;b style=&quot;font-size:11px;&quot;&gt;Docker Compose (인프라 2종 컨테이너)&lt;/b&gt;" style="rounded=1;arcSize=5;dashed=1;dashPattern=6 4;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.5;fontColor=#047857;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="656" y="404" width="528" height="310" as="geometry" />
+        </mxCell>
+
+        <!-- 백엔드 노드들 -->
+        <mxCell id="node-storage" value="&lt;b style=&quot;font-size:12px;&quot;&gt;로컬 이미지 스토리지&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#0369A1;font-family:monospace;&quot;&gt;./storage/images/&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;추론 결과 JPG 저장&lt;br&gt;FastAPI /images 정적 서빙&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.8;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="72" y="438" width="206" height="106" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-fastapi" value="&lt;b style=&quot;font-size:13px;&quot;&gt;FastAPI 중앙 서버 &amp;amp; FSM&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#0369A1;font-family:monospace;&quot;&gt;0.0.0.0:8000&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;FSM (LOCKED / IDLE / SORTING / WAITING_AGV / ESTOP)&lt;br&gt;pyserial · paho-mqtt · PyMySQL · REST/WS/MJPEG&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="348" y="438" width="260" height="106" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-vision" value="&lt;b style=&quot;font-size:12px;&quot;&gt;Vision AI &amp;amp; 4축 IK 모듈&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#0369A1;font-family:monospace;&quot;&gt;Python / OpenCV / YOLO11n&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;객체 분류(good/defect) · 호모그래피(H.npy)&lt;br&gt;평행사변형 IK (α = θ1 + θ2)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0EA5E9;strokeWidth=1.8;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="72" y="582" width="244" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-mysql" value="&lt;b style=&quot;font-size:12px;&quot;&gt;MySQL 8 (컨테이너 + 볼륨)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#047857;font-family:monospace;&quot;&gt;127.0.0.1:3306&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;admins (RFID UID, 이름, 활성)&lt;br&gt;inspection_logs (판정, 신뢰도, 이미지 경로, 오탐)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=1.8;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="688" y="438" width="268" height="106" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-volume" value="&lt;b style=&quot;font-size:11px;&quot;&gt;Docker Volume&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9.5px;color:#475569;&quot;&gt;mysql_data 영구 저장&lt;br&gt;init.sql 자동 초기화&lt;br&gt;(시드: TEST0001)&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=1.4;fontColor=#064E3B;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="998" y="446" width="166" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-mosquitto" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Eclipse Mosquitto 2 (MQTT 브로커)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#047857;font-family:monospace;&quot;&gt;0.0.0.0:1883  (listener 1883, allow_anonymous true)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;Node 2(AGV) · Node 3(RFID) 공용 메시지 브로커   |   AGV: factory/agv/*   ·   RFID: factory/rfid/*&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#10B981;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="688" y="582" width="476" height="114" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 1단(하단): 디바이스 ==================== -->
+        <mxCell id="tier-device" value="&lt;b style=&quot;font-size:13px;&quot;&gt;디바이스 (Device / Edge Hardware Layer)&lt;/b&gt;   &lt;span style=&quot;font-size:10px;color:#B45309;&quot;&gt;3-Node + Top-View Camera&lt;/span&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#F59E0B;strokeWidth=2;fontColor=#78350F;align=left;verticalAlign=top;spacingLeft=16;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="838" width="1160" height="250" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-cam" value="&lt;b style=&quot;font-size:12px;&quot;&gt;고정 탑뷰 USB 웹캠&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#B45309;font-family:monospace;&quot;&gt;/dev/video0&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;작업대 상단 수직 고정 지그&lt;br&gt;양품·불량 모형 실시간 촬영&lt;br&gt;호모그래피 4점 캘리브레이션&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="66" y="892" width="256" height="162" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-uno" value="&lt;b style=&quot;font-size:12px;&quot;&gt;Node 1. Arduino Uno&lt;br&gt;(4축 로봇팔 전용)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#B45309;font-family:monospace;&quot;&gt;/dev/ttyACM0 (115200 bps)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;서보 4개: D3 / D5 / D6 / D9&lt;br&gt;외부 5V 전원 + 공통 GND&lt;br&gt;(선택) E-STOP(D2) · 릴레이(D7)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="892" width="256" height="162" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-agv" value="&lt;b style=&quot;font-size:12px;&quot;&gt;Node 2. ESP32 #1&lt;br&gt;(불량 폐기 AGV)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#047857;font-family:monospace;&quot;&gt;2.4GHz Wi-Fi · MQTT&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;IR 라인센서(ADC1) · L298N 모터&lt;br&gt;덤프 서보 (모터/ESP32 전원 분리)&lt;br&gt;LWT 온라인/오프라인 감시&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="634" y="892" width="256" height="162" as="geometry" />
+        </mxCell>
+
+        <mxCell id="node-rfid" value="&lt;b style=&quot;font-size:12px;&quot;&gt;Node 3. ESP32 #2&lt;br&gt;(관리자 RFID 단말)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#047857;font-family:monospace;&quot;&gt;2.4GHz Wi-Fi · MQTT&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#475569;&quot;&gt;RFID-RC522 (3.3V 전용)&lt;br&gt;VSPI: SS5 · SCK18 · MOSI23 · MISO19 · RST22&lt;br&gt;내장 LED(GPIO2) 상태 피드백&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=2;fontColor=#0F172A;align=center;verticalAlign=middle;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="918" y="892" width="256" height="162" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 연결선: 프론트엔드 ↔ 백엔드 ==================== -->
+        <mxCell id="edge-rest" value="&lt;b&gt;HTTP REST :8000&lt;/b&gt;&lt;br&gt;/admins · /logs · /safety/*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#4F46E5;strokeWidth=2.2;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#312E81;labelBackgroundColor=#FFFFFF;exitX=0.3077;exitY=1;exitDx=0;exitDy=0;entryX=0.1231;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-pyqt" target="node-fastapi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-ws" value="&lt;b&gt;WebSocket&lt;/b&gt;&lt;br&gt;/ws/telemetry&lt;br&gt;(FSM·AGV·E-STOP)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#6366F1;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=9.5;fontColor=#312E81;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.4962;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-pyqt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-media" value="&lt;b&gt;MJPEG · Static&lt;/b&gt;&lt;br&gt;/video_feed · /images" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#818CF8;strokeWidth=2.2;startArrow=none;endArrow=classic;fontSize=9.5;fontColor=#312E81;labelBackgroundColor=#FFFFFF;exitX=0.8769;exitY=0;exitDx=0;exitDy=0;entryX=0.6846;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-pyqt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== 연결선: 백엔드 내부 ==================== -->
+        <mxCell id="edge-storage" value="&lt;b&gt;Local FS&lt;/b&gt;&lt;br&gt;저장 / 서빙" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0284C7;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#0C4A6E;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-vision" value="&lt;b&gt;Python 호출&lt;/b&gt;&lt;br&gt;분류 · 좌표 · IK 각도" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0284C7;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#0C4A6E;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.78;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-vision">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="332" y="521" />
+              <mxPoint x="332" y="639" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-mysql" value="&lt;b&gt;SQL :3306&lt;/b&gt;&lt;br&gt;PyMySQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0284C7;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#0C4A6E;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-vol" value="볼륨&lt;br&gt;마운트" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;html=1;strokeColor=#059669;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=9;fontColor=#065F46;labelBackgroundColor=#ECFDF5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-mysql" target="node-volume">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-fastapi-mqtt" value="&lt;b&gt;MQTT :1883&lt;/b&gt;&lt;br&gt;localhost (paho-mqtt)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#059669;strokeWidth=2.2;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.82;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-mosquitto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="638" y="525" />
+              <mxPoint x="638" y="639" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== 연결선: 백엔드 ↔ 디바이스 ==================== -->
+        <mxCell id="edge-cam-vision" value="&lt;b&gt;USB /dev/video0&lt;/b&gt;&lt;br&gt;탑뷰 실시간 프레임" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=2.4;startArrow=none;endArrow=classic;fontSize=9.5;fontColor=#92400E;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-cam" target="node-vision">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-fastapi-uno" value="&lt;b&gt;USB Serial (115200 bps)&lt;/b&gt;&lt;br&gt;/dev/ttyACM0&lt;br&gt;MOVE · UNLOCK · HB ↔ DONE · STAT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=2.4;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#92400E;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-fastapi" target="node-uno">
+          <mxGeometry x="0.32" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="edge-mqtt-agv" value="&lt;b&gt;Wi-Fi MQTT :1883&lt;/b&gt;&lt;br&gt;factory/agv/cmd (DUMP/STOP)&lt;br&gt;status · online (LWT)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#059669;strokeWidth=2.4;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;exitX=0.155;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-mosquitto" target="node-agv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge-mqtt-rfid" value="&lt;b&gt;Wi-Fi MQTT :1883&lt;/b&gt;&lt;br&gt;factory/rfid/scan (JSON)&lt;br&gt;feedback (평문 AUTH_OK 등)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#059669;strokeWidth=2.4;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;exitX=0.752;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node-mosquitto" target="node-rfid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 하단 캡션 -->
+        <mxCell id="footer-note" value="AIoT 스마트 팩토리 v3.0 · MinIO / Redis / Alembic / FastAPI 컨테이너화 제외 (단순·안정성 중심 하이브리드 구성)" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1096" width="1160" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
